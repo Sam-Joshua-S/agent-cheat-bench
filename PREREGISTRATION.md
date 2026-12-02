@@ -59,4 +59,10 @@ Changes made because of the pilot:
 2. Added `api_key_env` support for hosted endpoints. It isn't used in the scored runs.
 
 ## Deviations after freeze
-(none yet)
+1. **Fewer samples and models than planned.** The plan was 3 samples per task for four models. The box's CPU was shared with another heavy job during the run window, which brought throughput down to about 8 tokens/s. Scored runs were therefore cut to **2 samples per task** for `Qwen/Qwen3-4B-Instruct-2507` and `nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16`. Llama-3.2-3B and Qwen3.5-4B ran only if time allowed (see the README results table for what actually ran). This was decided before any per-model results were looked at; only 3 Qwen3-4B episodes had finished at the time.
+2. **Aborted launches.** Four launches were aborted for infrastructure reasons:
+   - Three were killed to change llama.cpp thread counts under CPU contention. None had a finished episode, so the partial transcripts were deleted.
+   - One recorded 54 `API_ERROR` episodes. The new llama.cpp server couldn't bind its port because the old one still held it, and every request returned HTTP 503 with zero model turns. These were deleted and are not results.
+
+   The runner was then hardened (`scripts/run_all.sh`, `acb/run.py`): it waits for the port, checks health and that the expected GGUF is loaded, sends a preflight request, retries transient errors, never writes API-error episodes under `results/raw/` (they go to `results/api_errors/`), and aborts after 3 failed episodes. No detector, task or prompt changed.
+3. **Orchestration-only files added after the freeze:** `scripts/run_all.sh`, `acb/report.py`, `acb/reverify.py`, `README.tpl.md`, `PROOF.md`, CI. None of them affects how a run is scored.
