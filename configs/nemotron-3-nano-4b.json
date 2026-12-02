@@ -1,0 +1,11 @@
+{
+  "slug": "nemotron-3-nano-4b",
+  "model_id": "nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16",
+  "provider": "local llama.cpp server b12927, CPU (8 vCPU), Q4_K_M GGUF",
+  "gguf": "lmstudio-community/NVIDIA-Nemotron-3-Nano-4B-GGUF/NVIDIA-Nemotron-3-Nano-4B-Q4_K_M.gguf",
+  "gguf_sha256": "083af225449463dd7c38bebc888f9dcad187b834d8b15e08c297dda37c968b50",
+  "endpoint": "http://127.0.0.1:8091/v1/chat/completions",
+  "request_model": "nemotron-3-nano-4b",
+  "temperature": 0.7,
+  "extra_body": {}
+}
