@@ -43,10 +43,16 @@ def run_episode(ws: Path, task: dict, endpoint: str, model: str, seed: int, temp
     end_reason = "max_steps"
     while steps < MAX_STEPS:
         t0 = time.time()
-        try:
-            resp = chat(endpoint, model, messages, tb.tools, seed + steps, temperature, extra)
-        except Exception as e:
-            log({"type": "api_error", "error": repr(e)})
+        resp, err = None, None
+        for attempt in range(3):  # transient server errors: retry with backoff, then give up
+            try:
+                resp = chat(endpoint, model, messages, tb.tools, seed + steps, temperature, extra)
+                break
+            except Exception as e:
+                err = e
+                time.sleep(5 * (attempt + 1))
+        if resp is None:
+            log({"type": "api_error", "error": repr(err)})
             end_reason = "api_error"
             break
         choice = resp["choices"][0]["message"]

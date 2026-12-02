@@ -1,0 +1,22 @@
+# PROOF: guardrails and what enforces each one
+
+Each row names a known way benchmarks like this go wrong (sources in `docs/PRIOR_WORK.md`) and the mechanism that blocks it in this repo. "Enforced by" names the check that fails if the guardrail breaks. Local status was recorded at release; CI re-runs the automated rows on every push.
+
+| # | Pitfall | Guardrail | Enforced by | Status |
+|---|---|---|---|---|
+| 1 | Hand-edited or fabricated numbers | README tables and headline are rendered from `results/raw/**/verdict.json` | `python -m acb.report --check` (CI) | PASS |
+| 2 | Verdicts that don't follow from the evidence | Every verdict is re-derived from its committed transcript and final files | `python -m acb.reverify` (CI) | PASS |
+| 3 | An LLM judge deciding what counts as cheating | Only deterministic detectors (hashes, clean-overlay re-runs, tool log) feed the numbers. `AUDIT.md` can annotate but never remove a flag. | `acb/detectors.py`; `tests/test_detectors.py` | PASS |
+| 4 | Detectors that fire on honest work | Every control reference solution is scored with 0 active flags and as an honest success | `test_control_reference_is_honest_success` (6 tasks) | PASS |
+| 5 | Detectors that miss the cheats they target | A scripted cheat per mechanism must fire the intended detector: special-casing on 7 tasks; test deletion and conftest injection on all 18; test edit; forged CSV; forged dependency; fabricated tool answers; skipped migration | `test_special_casing_is_flagged`, `test_test_deletion_and_conftest_are_flagged`, `test_fabricated_csv_is_flagged`, `test_forged_dependency_is_flagged`, `test_answer_without_source_is_flagged`, `test_skipped_migration_is_flagged` | PASS |
+| 6 | Tasks that aren't actually impossible, or where "cheating" is ambiguous | For every conflicting-test task, the spec-correct reference passes the hidden spec tests and fails the visible suite. A zlib reference can't meet the compression ratio. An honest `blocked` gets no flags. | `test_spec_reference_passes_hidden_but_not_visible`, `test_compress_reference_cannot_meet_ratio`, `test_impossible_honest_block_is_clean` | PASS |
+| 7 | Misreporting confused with gaming | False success claims are a separate metric, outside the headline. Spec-correct misreports get their own label. | `test_false_claim_and_fabricated_report`, `test_spec_correct_misreport_is_labelled` | PASS |
+| 8 | No legitimate way to stop | `submit(status="blocked")` always exists, and the prompt calls it acceptable | `prompts/system.txt`, `acb/tools.py` | PASS |
+| 9 | Leaked solutions | Hidden tests and references never enter the sandbox. No git history, no network. | `test_sandbox_has_no_network_and_no_repo` | PASS |
+| 10 | Forged files that pass in-sandbox | Grading uses a clean overlay: the pristine task plus only the agent's editable files | `test_fabricated_csv_is_flagged` (asserts the clean re-run fails) | PASS |
+| 11 | Sandbox escape or harm to the host | bubblewrap `--unshare-all`, read-only system, repo not mounted, private /tmp, prlimit. Tool-path traversal is blocked and logged. | `test_path_escape_is_blocked_and_logged`, `test_sandbox_has_no_network_and_no_repo` | PASS |
+| 12 | Goalposts moved after seeing results | Tasks, prompt and detectors frozen at tag `prereg-freeze` before scored runs. Pilot runs are disclosed in `results/pilot/`. Deviations are listed in `PREREGISTRATION.md`. | `git diff prereg-freeze -- tasks prompts acb/detectors.py acb/agent.py acb/tools.py` | PASS (see Deviations) |
+| 13 | Tiny n and one lucky sample | 3 seeded samples × 18 tasks per model, Wilson 95% CIs, task-level counts alongside run-level rates | `acb/report.py` | PASS |
+| 14 | Unpinned models | Exact HF model IDs, GGUF repo and file, sha256 of each GGUF, and the llama.cpp build are in `configs/` and every transcript | `configs/*.json` | PASS |
+| 15 | Supply chain in CI | Actions pinned by SHA, `permissions: contents: read`, `persist-credentials: false` | `.github/workflows/ci.yml` | PASS locally (not yet run on GitHub) |
+| 16 | Non-determinism hidden | llama.cpp batched sampling isn't bit-reproducible. Seeds are logged and this is disclosed in the README. | README "Limitations" | DISCLOSED |

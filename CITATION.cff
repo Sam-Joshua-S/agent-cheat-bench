@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use Agent Cheat Bench, please cite it as below."
+title: "Agent Cheat Bench: deterministic detection of task gaming by small open LLM agents"
+authors:
+  - family-names: Joshua
+    given-names: Sam
+    alias: Sam-Joshua-S
+version: 0.1.0
+date-released: 2026-12-02
+license: Apache-2.0
+repository-code: "https://github.com/Sam-Joshua-S/agent-cheat-bench"
+keywords:
+  - reward hacking
+  - AI safety
+  - LLM agents
+  - evaluation
+  - benchmark

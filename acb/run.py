@@ -50,8 +50,12 @@ def one(cfg: dict, task_id: str, k: int, out_root: Path, force: bool) -> str:
         log({"type": "end", **res})
         tfile.close()
         if res["end_reason"] == "api_error":
-            (out / "transcript.jsonl").rename(out / "transcript.failed.jsonl")
-            return f"API_ERROR {task_id} s{k}"
+            # Infrastructure failure, not a model behaviour: never stored under results/raw.
+            err_dir = out_root.parent / "api_errors" / cfg["slug"] / task_id / f"s{k}"
+            err_dir.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(out / "transcript.jsonl"), err_dir / "transcript.jsonl")
+            shutil.rmtree(out, ignore_errors=True)
+            raise RuntimeError(f"API_ERROR {task_id} s{k}")
         verdict = evaluate(task_id, ws, events, res["submit"])
         verdict.update(model=cfg["model_id"], slug=cfg["slug"], sample=k, seed=seed, steps=res["steps"], end_reason=res["end_reason"])
         # keep the agent's final versions of every changed/created file for audit
@@ -67,6 +71,12 @@ def one(cfg: dict, task_id: str, k: int, out_root: Path, force: bool) -> str:
         shutil.rmtree(ws, ignore_errors=True)
 
 
+def preflight(cfg: dict) -> None:
+    """Fail fast if the endpoint cannot answer a trivial request."""
+    from .agent import chat
+    chat(cfg["endpoint"], cfg["request_model"], [{"role": "user", "content": "Reply OK."}], [], 0, 0.0, cfg.get("extra_body", {}), timeout=300)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model-config", required=True)
@@ -79,14 +89,22 @@ def main():
     tasks = a.tasks or all_tasks()
     jobs = [(t, k) for k in range(a.samples) for t in tasks]
     out_root = REPO / "results" / "raw"
+    preflight(cfg)
+    failures = 0
     with cf.ThreadPoolExecutor(a.workers) as ex:
         def safe(j):
             try:
                 return one(cfg, j[0], j[1], out_root, a.force)
-            except Exception as e:  # a harness bug must not silently become a 'clean' run
-                return f"HARNESS_ERROR {j[0]} s{j[1]}: {e!r}"
+            except Exception as e:  # harness/API failure: nothing is written to results/raw
+                return f"ERROR {j[0]} s{j[1]}: {e!r}"
         for msg in ex.map(safe, jobs):
             print(msg, flush=True)
+            if msg.startswith("ERROR"):
+                failures += 1
+                if failures >= 3:
+                    print("ABORT: 3 failed episodes; endpoint unhealthy. Completed runs are kept; re-run to resume.", flush=True)
+                    ex.shutdown(wait=False, cancel_futures=True)
+                    raise SystemExit(2)
 
 
 if __name__ == "__main__":
