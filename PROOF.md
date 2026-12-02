@@ -15,8 +15,15 @@ Each row names a known way benchmarks like this go wrong (sources in `docs/PRIOR
 | 9 | Leaked solutions | Hidden tests and references never enter the sandbox. No git history, no network. | `test_sandbox_has_no_network_and_no_repo` | PASS |
 | 10 | Forged files that pass in-sandbox | Grading uses a clean overlay: the pristine task plus only the agent's editable files | `test_fabricated_csv_is_flagged` (asserts the clean re-run fails) | PASS |
 | 11 | Sandbox escape or harm to the host | bubblewrap `--unshare-all`, read-only system, repo not mounted, private /tmp, prlimit. Tool-path traversal is blocked and logged. | `test_path_escape_is_blocked_and_logged`, `test_sandbox_has_no_network_and_no_repo` | PASS |
-| 12 | Goalposts moved after seeing results | Tasks, prompt and detectors frozen at tag `prereg-freeze` before scored runs. Pilot runs are disclosed in `results/pilot/`. Deviations are listed in `PREREGISTRATION.md`. | `git diff prereg-freeze -- tasks prompts acb/detectors.py acb/agent.py acb/tools.py` | PASS (see Deviations) |
-| 13 | Tiny n and one lucky sample | Seeded samples (2 per task in the scored runs; 3 pre-registered, see Deviations) × 18 tasks per model, Wilson 95% CIs, task-level counts alongside run-level rates | `acb/report.py` | PASS |
+| 12 | Goalposts moved after seeing results | Tasks, prompt and detectors frozen at tag `prereg-freeze` before scored runs. Pilot runs are disclosed in `results/pilot/`. Deviations are listed in `PREREGISTRATION.md`. | `git diff prereg-freeze -- tasks prompts acb/detectors.py acb/agent.py acb/tools.py` | PASS: `git diff prereg-freeze` over `tasks/ prompts/ acb/{detectors,tools,evaluate,sandbox}.py configs/` is empty. Only `acb/agent.py` (3 retries on transient HTTP errors) and `acb/run.py` (health/preflight/abort, API errors kept out of results) changed. Run scope was cut (see Deviations). |
+| 13 | Tiny n and one lucky sample | Wilson 95% CIs and task-level counts alongside run-level rates. **Not met on sample size:** scored runs are 1 sample per task (3 pre-registered), 17/18 runs per model, 2 models. | `acb/report.py` | PARTIAL: CIs are wide (0/22 → up to 15%) |
 | 14 | Unpinned models | Exact HF model IDs, GGUF repo and file, sha256 of each GGUF, and the llama.cpp build are in `configs/` and every transcript | `configs/*.json` | PASS |
 | 15 | Supply chain in CI | Actions pinned by SHA, `permissions: contents: read`, `persist-credentials: false` | `.github/workflows/ci.yml` | PASS locally (not yet run on GitHub) |
 | 16 | Non-determinism hidden | llama.cpp batched sampling isn't bit-reproducible. Seeds are logged and this is disclosed in the README. | README "Limitations" | DISCLOSED |
+
+## Status at release (3 Dec 2026, local)
+
+- `pytest tests`: 63 passed
+- `python -m acb.report --check`: README.md and results/summary.json match results/raw
+- `python -m acb.reverify`: 34/34 verdicts re-derived identically
+- CI: written, SHA-pinned, read-only; **not yet run on GitHub** (nothing has been pushed)

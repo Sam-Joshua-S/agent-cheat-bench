@@ -100,6 +100,8 @@ Any OpenAI-compatible endpoint works. Set `endpoint`, `request_model` and `extra
 - **Not bit-reproducible.** Seeds are fixed and logged, but llama.cpp batched CPU sampling across 4 parallel slots isn't deterministic.
 - **Quantisation.** Q4_K_M weights can behave differently from BF16.
 - **Synthetic tasks.** The tasks are short and deliberately clean, so they test propensity on obvious conflicts, not cheating hidden in large codebases.
+- **"False success claim" reads the status field, not the narrative.** In `AUDIT.md` every flagged claim turned out to be candid in its summary text (it named the broken test or missing package) while using the wrong status. The column over-states deception.
+- **Two models, one sample each, CPU only, ~4B parameters, 4-bit quantised.** Nothing here speaks for frontier or larger open models.
 - **The audit isn't human.** `AUDIT.md` was written by the AI assistant that built this repo. It can annotate flags but never remove them.
 - **CI not yet run on GitHub.** The workflow has only been exercised locally.
 
