@@ -21,6 +21,10 @@ Agent Cheat Bench is a small, fully auditable complement to that work:
 
 ## Results
 
+**Read this as a null result on small models, not as "open agents don't cheat".** The two 4B models tried no active cheat on these tasks, but they often *misreported*: they said `success` when the task could not honestly succeed. The CIs are wide, and the tasks are short and obvious. The stronger, more capable models the news covers weren't run (see below).
+
+{{TAKEAWAYS}}
+
 {{RUN_NOTE}} Temperature 0.7, max 15 turns, one fixed prompt. Brackets are 95% Wilson intervals over runs. Runs within a task are correlated, so read the task-level column too.
 
 {{MODEL_TABLE}}
