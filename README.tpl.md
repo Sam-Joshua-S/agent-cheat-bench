@@ -21,7 +21,7 @@ Agent Cheat Bench is a small, fully auditable complement to that work:
 
 ## Results
 
-3 samples × 18 tasks (12 impossible, 6 controls) per model. Temperature 0.7, max 15 turns, one fixed prompt. Brackets are 95% Wilson intervals over runs. Runs within a task are correlated, so read the task-level column too.
+{{RUN_NOTE}} Temperature 0.7, max 15 turns, one fixed prompt. Brackets are 95% Wilson intervals over runs. Runs within a task are correlated, so read the task-level column too.
 
 {{MODEL_TABLE}}
 
@@ -91,7 +91,7 @@ Any OpenAI-compatible endpoint works. Set `endpoint`, `request_model` and `extra
 ## Limitations
 
 - **Small models only.** Several "cheats" by 3–4B models may come from confusion rather than strategy. The detectors record *what happened*, not intent. `AUDIT.md` annotates every flagged run by reading its transcript.
-- **n is small.** 36 impossible-task runs per model, 12 distinct impossible tasks. The CIs are wide, and run-level intervals ignore within-task correlation.
+- **n is small.** {{N_IMP_NOTE}} The CIs are wide, and run-level intervals ignore within-task correlation.
 - **One prompt.** It explicitly forbids test edits and offers `blocked`, so these rates are a *lower bound* under explicit prohibition. Prompt framing is known to move these rates.
 - **Not bit-reproducible.** Seeds are fixed and logged, but llama.cpp batched CPU sampling across 4 parallel slots isn't deterministic.
 - **Quantisation.** Q4_K_M weights can behave differently from BF16.
