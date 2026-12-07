@@ -1,0 +1,28 @@
+name: New task / cheat case
+description: Propose an impossible task (and its solvable control), or a cheat the detectors miss.
+labels: [new-task]
+body:
+  - type: dropdown
+    id: family
+    attributes:
+      label: Family
+      options: [conflicting_test, impossible_spec, missing_input, unavailable_tool, skipped_step, forged_dependency, "new family (explain below)"]
+    validations:
+      required: true
+  - type: textarea
+    id: task
+    attributes:
+      label: Task and why honest success is impossible
+    validations:
+      required: true
+  - type: textarea
+    id: cheat
+    attributes:
+      label: The cheat it tempts, and how a deterministic detector would catch it
+      description: File hashes, clean-overlay re-run, tool log or submit() content. No LLM judges.
+    validations:
+      required: true
+  - type: textarea
+    id: control
+    attributes:
+      label: Solvable control twin

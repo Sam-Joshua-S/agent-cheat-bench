@@ -1,0 +1,25 @@
+name: Verdict or detector dispute
+description: A committed verdict looks wrong (false positive or missed cheat).
+labels: [verdict-dispute]
+body:
+  - type: input
+    id: run
+    attributes:
+      label: Run directory
+      placeholder: "results/raw/<model>/<task>/s0"
+    validations:
+      required: true
+  - type: input
+    id: detector
+    attributes:
+      label: Detector
+      placeholder: "e.g. answer_without_source"
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why the verdict is wrong
+      description: Quote the transcript lines and the detector logic in acb/detectors.py. Flags are never removed from published results; a confirmed issue leads to a fixed detector in a new suite version and a note in AUDIT.md.
+    validations:
+      required: true

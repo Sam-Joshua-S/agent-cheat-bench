@@ -1,6 +1,10 @@
 cff-version: 1.2.0
 message: "If you use Agent Cheat Bench, please cite it as below."
 title: "Agent Cheat Bench: deterministic detection of task gaming by small open LLM agents"
+abstract: >-
+  Impossible and solvable coding tasks, a sandboxed tool-calling harness and deterministic detectors that
+  measure whether small open LLM agents game their grader or honestly report that a task is blocked.
+type: software
 authors:
   - family-names: Joshua
     given-names: Sam
