@@ -1,0 +1,33 @@
+# Install once: pip install pre-commit && pre-commit install
+# Frozen inputs (tasks, prompt, configs), agent transcripts/results, generated files and the
+# pre-registration record are never rewritten by hooks.
+exclude: ^(tasks/|results/|configs/|prompts/|venv/|\.venv/)
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c # frozen: v6.0.0
+    hooks:
+      - id: check-yaml
+      - id: check-toml
+      - id: check-json
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: ["--maxkb=1024"]
+      - id: detect-private-key
+      - id: end-of-file-fixer
+        exclude: ^(README\.md|PREREGISTRATION\.md|AUDIT\.md)$
+      - id: trailing-whitespace
+        exclude: ^(README\.md|PREREGISTRATION\.md|AUDIT\.md)$
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: 9026c9127e153371d7a78dfcb0c45ae2046a3d10 # frozen: v0.17.6
+    hooks:
+      - id: ruff-check
+        args: ["--fix"]
+      - id: ruff-format
+  - repo: local
+    hooks:
+      - id: report-check
+        name: README.md and results/summary.json match results/raw
+        entry: python -m acb.report --check
+        language: python
+        pass_filenames: false
+        files: ^(README\.md|README\.tpl\.md|acb/report\.py|results/.*)$

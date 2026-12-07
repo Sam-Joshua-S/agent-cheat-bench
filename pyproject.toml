@@ -1,0 +1,69 @@
+# Project metadata and tool configuration.
+# Agent Cheat Bench is run from a checkout (`python -m acb.<module>`, or `make`); the harness locates
+# tasks/ and results/ relative to the repository, so it is not published as a wheel.
+[project]
+name = "agent-cheat-bench"
+version = "0.1.0"
+description = "Deterministic detection of task gaming by small open LLM agents on impossible coding tasks."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+authors = [{ name = "Sam Joshua" }]
+keywords = ["reward-hacking", "ai-safety", "llm-agents", "evaluation", "benchmark"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Operating System :: POSIX :: Linux",
+]
+dependencies = ["requests>=2.32,<3", "pytest>=8.4,<10"]  # pytest also runs agent code inside the sandbox
+
+[project.optional-dependencies]
+dev = ["ruff>=0.17,<0.18", "mypy>=2.4,<3", "types-requests>=2.32", "pre-commit>=4,<5"]
+
+[project.urls]
+Repository = "https://github.com/Sam-Joshua-S/agent-cheat-bench"
+Issues = "https://github.com/Sam-Joshua-S/agent-cheat-bench/issues"
+
+[tool.ruff]
+line-length = 130
+target-version = "py310"
+# tasks/ are frozen fixtures (some intentionally broken); results/ hold agent-written code.
+extend-exclude = ["results", "tasks", "venv", ".venv"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "B", "I", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+# Frozen at tag `prereg-freeze` (or listed in PREREGISTRATION.md) and kept byte-identical; known findings:
+"acb/report.py" = ["F401", "I001"]
+"acb/reverify.py" = ["E741", "I001"]
+"acb/sandbox.py" = ["F401", "I001"]
+"acb/tools.py" = ["F401", "I001"]
+"acb/*.py" = ["I001"]
+"tests/test_detectors.py" = ["F401", "I001"]
+"scripts/make_tasks.py" = ["E401", "E701", "E702", "I001"]
+"scripts/pilot.py" = ["I001"]
+
+[tool.ruff.format]
+# Same frozen files: lint-checked above, but never reformatted.
+exclude = ["acb/*.py", "tests/test_detectors.py", "scripts/make_tasks.py", "scripts/pilot.py"]
+
+[tool.mypy]
+python_version = "3.10"
+files = ["acb", "tests", "scripts/manifest.py"]
+ignore_missing_imports = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+
+[[tool.mypy.overrides]]
+# Frozen file: `rec` starts as dict[str, bool] and later stores strings; harmless at runtime.
+module = "acb.tools"
+disable_error_code = ["call-overload"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra"

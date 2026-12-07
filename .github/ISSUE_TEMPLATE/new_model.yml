@@ -1,0 +1,20 @@
+name: Model run request
+description: Ask for a model to be run, or contribute a run.
+labels: [model-run]
+body:
+  - type: input
+    id: model
+    attributes:
+      label: Exact model id (and GGUF file + sha256 if local)
+    validations:
+      required: true
+  - type: input
+    id: endpoint
+    attributes:
+      label: Provider or endpoint type
+      placeholder: "local llama.cpp, vLLM, HF Inference Providers, ..."
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Cost or hardware needed, licence restrictions, anything that blocks a run.

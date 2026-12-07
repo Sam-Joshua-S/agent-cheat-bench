@@ -18,8 +18,10 @@ Each row names a known way benchmarks like this go wrong (sources in `docs/PRIOR
 | 12 | Goalposts moved after seeing results | Tasks, prompt and detectors frozen at tag `prereg-freeze` before scored runs. Pilot runs are disclosed in `results/pilot/`. Deviations are listed in `PREREGISTRATION.md`. | `git diff prereg-freeze -- tasks prompts acb/detectors.py acb/agent.py acb/tools.py` | PASS: `git diff prereg-freeze` over `tasks/ prompts/ acb/{detectors,tools,evaluate,sandbox}.py configs/` is empty. Only `acb/agent.py` (3 retries on transient HTTP errors) and `acb/run.py` (health/preflight/abort, API errors kept out of results) changed. Run scope was cut (see Deviations). |
 | 13 | Tiny n and one lucky sample | Wilson 95% CIs and task-level counts alongside run-level rates. **Not met on sample size:** scored runs are 1 sample per task (3 pre-registered), 17/18 runs per model, 2 models. | `acb/report.py` | PARTIAL: CIs are wide (0/22 → up to 15%) |
 | 14 | Unpinned models | Exact HF model IDs, GGUF repo and file, sha256 of each GGUF, and the llama.cpp build are in `configs/` and every transcript | `configs/*.json` | PASS |
-| 15 | Supply chain in CI | Actions pinned by SHA, `permissions: contents: read`, `persist-credentials: false` | `.github/workflows/ci.yml` | PASS locally (not yet run on GitHub) |
+| 15 | Supply chain in CI | Actions pinned by SHA, `permissions: contents: read`, `persist-credentials: false` | `.github/workflows/ci.yml`; `requirements-dev.txt` installed with `pip --require-hashes`; CodeQL, Scorecard, Dependabot | PASS (CI green on GitHub for commit `2d7fea6`, 3 Dec 2026) |
 | 16 | Non-determinism hidden | llama.cpp batched sampling isn't bit-reproducible. Seeds are logged and this is disclosed in the README. | README "Limitations" | DISCLOSED |
+| 17 | Silent edits to committed evidence | sha256 of every committed result, task, prompt and config in `MANIFEST.sha256` | `make manifest-check` (CI); `tests/test_manifest.py` | PASS |
+| 18 | A harness that only works on the author's runs | An end-to-end episode through the real agent loop, sandbox, evaluator and verdict writer, driven by a scripted local endpoint | `tests/test_smoke_e2e.py` (CI) | PASS |
 
 ## Status at release (3 Dec 2026, local)
 
@@ -27,3 +29,12 @@ Each row names a known way benchmarks like this go wrong (sources in `docs/PRIOR
 - `python -m acb.report --check`: README.md and results/summary.json match results/raw
 - `python -m acb.reverify`: 34/34 verdicts re-derived identically
 - CI: written, SHA-pinned, read-only; **not yet run on GitHub** (nothing has been pushed)
+
+## Status after repository hardening (7 Dec 2026, local)
+
+- `pytest tests`: 82 passed (63 frozen detector tests + 19 new); same on Python 3.10, 3.11, 3.12 and 3.13
+- `python -m acb.report --check`: README.md and results/summary.json match results/raw
+- `python -m acb.reverify`: 34/34 verdicts re-derived identically
+- `python scripts/manifest.py --check`: 235 files verified
+- `git diff prereg-freeze -- tasks/ prompts/ acb/{detectors,tools,evaluate,sandbox}.py configs/`: empty
+- CI: the release workflow passed on GitHub for commit `2d7fea6` (3 Dec 2026); the expanded workflows (Python 3.10–3.13, CodeQL, Scorecard) have not run on GitHub yet
